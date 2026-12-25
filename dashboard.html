@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ideascore Admin · Odisha Energy Innovation Hackathon 2027</title>
+<style>
+  .signin-card{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:380px;max-width:94vw;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(16,24,40,.12);padding:30px;z-index:50}
+  .signin-card h1{margin:0 0 4px;font-size:24px}
+  .signin-sub{color:var(--muted);margin:0 0 22px;font-size:13.5px}
+  .signin-card label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:14px 0 6px}
+  .signin-card input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);outline:none;transition:border-color .15s, box-shadow .15s}
+  .signin-card input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .signin-btn{width:100%;margin-top:22px;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:background .15s}
+  .signin-btn:hover{background:#4338ca}
+  #app[hidden]{display:none}
+  :root{
+    --bg:#f4f5f8;
+    --panel:#ffffff;
+    --ink:#1a1d29;
+    --muted:#6b7280;
+    --line:#e5e7ef;
+    --accent:#4f46e5;
+    --accent-soft:#eef0ff;
+    --green:#0f9d58;
+    --green-soft:#e7f7ee;
+    --amber:#b45309;
+    --amber-soft:#fdf1e2;
+    --red:#dc2626;
+    --red-soft:#fdecec;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .shell{display:flex;min-height:100vh}
+  /* Sidebar */
+  .side{width:248px;flex:0 0 248px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .brand b{font-size:15px}
+  .brand small{display:block;color:var(--muted);font-size:11.5px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--muted);font-weight:500}
+  .nav a:hover{background:#f6f7fb}
+  .nav a.active{background:var(--accent-soft);color:var(--accent)}
+  .nav a .ico{width:18px;text-align:center}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+  .user{display:flex;align-items:center;gap:10px;padding:6px 10px 12px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+  .user b{font-size:13.5px;display:block}
+  .user small{color:var(--muted);font-size:12px}
+  .logout{margin:0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:var(--red);background:#fff;font-weight:500}
+  .logout:hover{background:var(--red-soft)}
+  /* Main */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:62px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:5}
+  .crumbs{font-weight:600}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .search{display:flex;align-items:center;gap:8px;background:#f4f5f8;border:1px solid var(--line);border-radius:10px;padding:7px 12px;width:240px}
+  .search input{border:0;outline:0;background:transparent;font:inherit;color:inherit;width:100%}
+  .bell{position:relative;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
+  .bell .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff}
+  .page{padding:26px 28px 40px;max-width:1180px;width:100%;margin:0 auto}
+  .page-head h1{margin:0;font-size:22px}
+  .page-head p{margin:4px 0 0;color:var(--muted)}
+  /* Cards */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .card .lbl{color:var(--muted);font-size:12.5px}
+  .card .val{font-size:26px;font-weight:700;margin-top:6px}
+  .card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .card .tag{display:inline-block;margin-top:10px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px}
+  .tag.green{background:var(--green-soft);color:var(--green)}
+  .tag.amber{background:var(--amber-soft);color:var(--amber)}
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .panel h3{margin:0 0 4px;font-size:15px}
+  .dbtn{font:inherit;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid #dfe3ff;border-radius:8px;padding:5px 12px;cursor:pointer}
+  .tm-panel h3{font-size:20px}
+  .tm-panel .sub{font-size:13.5px}
+  .tm-panel th{font-size:13px}
+  .tm-panel td{font-size:14.5px;padding:12px 14px}
+  .dbtn:hover{background:#e2e6ff}
+  .panel .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .bar .v{font-size:11px;color:var(--muted)}
+  .bar .col{width:100%;max-width:44px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#6366f1,#4f46e5);min-height:6px;transition:height .3s}
+  .bar .d{font-size:11px;color:var(--muted)}
+  .rows{display:flex;flex-direction:column;gap:12px}
+  .row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .row .top b{font-weight:600}
+  .track{height:8px;border-radius:99px;background:#eef0f6;overflow:hidden}
+  .row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+  .row .meta{font-size:12px;color:var(--muted);margin-top:4px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px}
+  .pill.green{background:var(--green-soft);color:var(--green)}
+  .pill.amber{background:var(--amber-soft);color:var(--amber)}
+  .pill.gray{background:#f1f2f7;color:var(--muted)}
+  .linkback{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:var(--accent);font-weight:600}
+  .linkback:hover{text-decoration:underline}
+  @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+  @media (max-width:760px){.side{display:none}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="signin">
+  <div class="signin-card">
+    <h1>Sign in</h1>
+    <p class="signin-sub">Sign in to the workspace for the Odisha Energy Innovation Hackathon 2027.</p>
+    <form id="signin-form" action="#" method="post">
+      <label for="signin-email">Email</label>
+      <input id="signin-email" name="email" type="text" placeholder="you@bppimt.ac.in"/>
+      <label for="signin-password">Password</label>
+      <input id="signin-password" name="password" type="password" placeholder="••••••••"/>
+      <button type="submit" class="signin-btn">Sign in</button>
+    </form>
+  </div>
+</div>
+<div id="app" hidden>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">I</div>
+      <div>
+        <b>Ideascore Admin</b>
+        <small>Odisha Energy Hackathon 2027</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#" class="active"><span class="ico">▦</span>Dashboard</a>
+      <a href="#"><span class="ico">◷</span>Applications</a>
+      <a href="#"><span class="ico">◈</span>Problems</a>
+      <a href="#"><span class="ico">◐</span>Teams</a>
+      <a href="#"><span class="ico">⇪</span>Submissions</a>
+      <a href="#"><span class="ico">⚙</span>Settings</a>
+    </nav>
+    <div class="side-foot">
+      <div class="user">
+        <div class="avatar">AU</div>
+        <div><b>Admin User</b><small>Organiser</small></div>
+      </div>
+      <a href="#" class="logout">Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">Dashboard</div>
+      <div class="top-actions">
+        <label class="search">
+          <span>🔍</span>
+          <input type="text" placeholder="Search applications, teams, problems…"/>
+        </label>
+        <button class="bell" aria-label="Notifications"><span>🔔</span><i class="dot"></i></button>
+      </div>
+    </header>
+    <main class="page">
+      <a href="index.html" class="linkback">← Back to landing page</a>
+      <div class="page-head">
+        <h1>Dashboard</h1>
+        <p>Overview of the Odisha Energy Innovation Hackathon 2027 workspace.</p>
+      </div>
+
+      <section class="cards">
+        <div class="card">
+          <div class="lbl">Total applications</div>
+          <div class="val">128</div>
+          <div class="sub">Across all problems</div>
+          <span class="tag green">+12 this week</span>
+        </div>
+        <div class="card">
+          <div class="lbl">Teams in Stage 1</div>
+          <div class="val">32</div>
+          <div class="sub">Teams registered</div>
+          <span class="tag green">+5 this week</span>
+        </div>
+        <div class="card">
+          <div class="lbl">Open problems</div>
+          <div class="val">6</div>
+          <div class="sub">Two-stage challenge</div>
+          <span class="tag amber">Stage 2 due 22 Dec</span>
+        </div>
+        <div class="card">
+          <div class="lbl">Prizes</div>
+          <div class="val">₹10,50,000</div>
+          <div class="sub">Six problems</div>
+          <span class="tag green">₹10,50,000</span>
+        </div>
+      </section>
+
+      <div class="panel tm-panel" style="margin-top:14px">
+        <div class="panel-head">
+          <div>
+            <h3>Team members</h3>
+            <p class="sub">People registered with the teams</p>
+          </div>
+          <button type="button" class="dbtn" title="Dummy action">Add</button>
+          <button type="button" class="dbtn" title="Dummy action">Edit</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Team</th><th>Email</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Rohan Manna</td><td>Zombyte</td><td>rohan.manna@bppimt.ac.in</td></tr>
+            <tr><td>Arunima Das</td><td>Zombyte</td><td>arunima.das@bppimt.ac.in</td></tr>
+            <tr><td>Samvrit Hazra</td><td>Zombyte</td><td>samvrit.hazra@bppimt.ac.in</td></tr>
+            <tr><td>Rupsha Maitra</td><td>Zombyte</td><td>rupsha.maitra@bppimt.ac.in</td></tr>
+            <tr><td>Sayak Sarkar</td><td>Zombyte</td><td>sayak.sarkar@bppimt.ac.in</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <section class="grid-2">
+        <div class="panel">
+          <h3>Applications per day</h3>
+          <p class="sub">Last 7 days</p>
+          <div class="bars">
+            <div class="bar"><div class="col" style="height:38%"></div><div class="v">18</div><div class="d">Mon</div></div>
+            <div class="bar"><div class="col" style="height:52%"></div><div class="v">24</div><div class="d">Tue</div></div>
+            <div class="bar"><div class="col" style="height:71%"></div><div class="v">31</div><div class="d">Wed</div></div>
+            <div class="bar"><div class="col" style="height:62%"></div><div class="v">27</div><div class="d">Thu</div></div>
+            <div class="bar"><div class="col" style="height:86%"></div><div class="v">35</div><div class="d">Fri</div></div>
+            <div class="bar"><div class="col" style="height:96%"></div><div class="v">42</div><div class="d">Sat</div></div>
+            <div class="bar"><div class="col" style="height:55%"></div><div class="v">29</div><div class="d">Sun</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Applications by problem</h3>
+          <p class="sub">Stage 1 submissions</p>
+          <div class="rows">
+            <div class="row"><div class="top"><b>Demand Response</b><b>24</b></div><div class="track"><i style="width:32%"></i></div><div class="meta">6 teams</div></div>
+            <div class="row"><div class="top"><b>Grid Stability</b><b>18</b></div><div class="track"><i style="width:24%"></i></div><div class="meta">5 teams</div></div>
+            <div class="row"><div class="top"><b>Battery Storage</b><b>15</b></div><div class="track"><i style="width:20%"></i></div><div class="meta">4 teams</div></div>
+            <div class="row"><div class="top"><b>Solar Forecasting</b><b>9</b></div><div class="track"><i style="width:12%"></i></div><div class="meta">2 teams</div></div>
+            <div class="row"><div class="top"><b>EV Charging</b><b>12</b></div><div class="track"><i style="width:16%"></i></div><div class="meta">3 teams</div></div>
+            <div class="row"><div class="top"><b>Load Balancing</b><b>8</b></div><div class="track"><i style="width:10%"></i></div><div class="meta">1 team</div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-head">
+          <div>
+            <h3>Recent applications</h3>
+            <p class="sub">Latest submissions in the workspace</p>
+          </div>
+          <button type="button" class="dbtn" title="Dummy action">Export</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Team</th><th>Problem</th><th>Status</th><th>Submitted</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Zombyte</b></td><td>Demand Response Optimization</td><td><span class="pill green">Submitted</span></td><td>12 Dec</td></tr>
+            <tr><td><b>Zombyte</b></td><td>Battery Storage Sizing</td><td><span class="pill amber">In review</span></td><td>11 Dec</td></tr>
+            <tr><td><b>Zombyte</b></td><td>EV Charging Network</td><td><span class="pill green">Submitted</span></td><td>10 Dec</td></tr>
+            <tr><td><b>Zombyte</b></td><td>Grid Stability</td><td><span class="pill gray">Draft</span></td><td>9 Dec</td></tr>
+            <tr><td><b>Zombyte</b></td><td>Solar Forecasting</td><td><span class="pill green">Submitted</span></td><td>8 Dec</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+  var done = localStorage.getItem('iscore_signin') === '1';
+  var s = document.getElementById('signin');
+  var a = document.getElementById('app');
+  if (s && a) {
+    if (done) { s.style.display='none'; a.hidden = false; }
+    else { s.style.display='block'; a.hidden = true; }
+  }
+  var f = document.getElementById('signin-form');
+  if (f) {
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      localStorage.setItem('iscore_signin','1');
+      if (s) s.style.display='none';
+      if (a) a.hidden = false;
+    });
+  }
+})();
+</script>
+</body>
+</html>

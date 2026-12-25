@@ -1,0 +1,5 @@
+services:
+  - type: web
+    runtime: static
+    name: odisha-energy-hackathon-2027
+    staticPublishPath: .
